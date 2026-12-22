@@ -1,32 +1,93 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Horror Cartoon Animation Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horror Cartoon Studio V2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:15px;background:#101018;color:white;font-family:Arial}
+body{margin:0;padding:12px;background:#101018;color:white;font-family:Arial}
 h2{text-align:center;color:#ff4545}
-.panel{background:#222230;padding:14px;margin:12px 0;border-radius:12px}
-button,select{padding:12px;margin:5px;border:0;border-radius:8px;background:#a51d35;color:white;font-size:15px}
-canvas{width:100%;background:#080812;border:2px solid #a51d35;border-radius:8px}
-input{padding:10px;max-width:100%}
+.panel{background:#222230;padding:13px;margin:12px 0;border-radius:12px}
+canvas{width:100%;background:#101020;border:2px solid #a51d35;border-radius:9px}
+button,select{padding:11px;margin:4px;border:0;border-radius:8px;background:#a51d35;color:white;font-size:14px}
+input{max-width:100%;accent-color:#ff4545}
+label{display:block;margin-top:12px;font-size:14px}
+input[type=color]{width:65px;height:35px}
+input[type=range]{width:100%}
+.small{color:#bbb;font-size:12px}
 </style>
 </head>
 <body>
 
-<h2>HORROR CARTOON STUDIO</h2>
+<h2>👻 HORROR CARTOON STUDIO V2</h2>
 
 <div class="panel">
-<h3>Scene Preview</h3>
+<h3>🎬 Character Preview</h3>
 <canvas id="screen" width="800" height="450"></canvas>
+<br>
 <button onclick="play()">▶ Play</button>
-<button onclick="stop()">⏹ Stop</button>
+<button onclick="pause()">⏸ Pause</button>
+<button onclick="resetCharacter()">↺ Reset</button>
 </div>
 
 <div class="panel">
-<h3>Video Format</h3>
+<h3>👦 Character Creator</h3>
+
+<label>Character Type</label>
+<select id="gender" onchange="draw()">
+<option value="boy">Boy</option>
+<option value="girl">Girl</option>
+</select>
+
+<label>Face / Skin Color</label>
+<input type="color" id="skin" value="#ffccaa" oninput="draw()">
+
+<label>Hair Color</label>
+<input type="color" id="hair" value="#171717" oninput="draw()">
+
+<label>Clothes Color</label>
+<input type="color" id="clothes" value="#2255aa" oninput="draw()">
+
+<label>Hair Style</label>
+<select id="hairstyle" onchange="draw()">
+<option value="normal">Normal</option>
+<option value="spiky">Spiky</option>
+<option value="long">Long Hair</option>
+<option value="bald">No Hair</option>
+</select>
+
+<label>Face Expression</label>
+<select id="face" onchange="draw()">
+<option value="normal">Normal</option>
+<option value="scared">Scared</option>
+<option value="happy">Happy</option>
+<option value="angry">Angry</option>
+</select>
+
+<button onclick="randomCharacter()">🎲 Random Character</button>
+</div>
+
+<div class="panel">
+<h3>🏃 Animation Controls</h3>
+
+<label>Animation</label>
+<select id="motion" onchange="draw()">
+<option value="idle">Standing</option>
+<option value="walk">Walking</option>
+<option value="run">Running</option>
+</select>
+
+<label>Animation Speed</label>
+<input id="speed" type="range" min="1" max="10" value="5">
+
+<label>Character Position</label>
+<input id="position" type="range" min="10" max="90" value="50" oninput="draw()">
+</div>
+
+<div class="panel">
+<h3>📱 Video Format</h3>
 <select id="format" onchange="resizeScene()">
 <option value="16:9">16:9 Landscape</option>
 <option value="9:16">9:16 Portrait</option>
@@ -34,134 +95,284 @@ input{padding:10px;max-width:100%}
 </div>
 
 <div class="panel">
-<h3>Choose Animation</h3>
-<button onclick="changeScene('train')">🚂 Moving Train</button>
-<button onclick="changeScene('ghost')">👻 Ghost</button>
-<button onclick="changeScene('forest')">🌲 Horror Forest</button>
-<button onclick="changeScene('character')">🧍 Character</button>
+<h3>🌲 Background</h3>
+<select id="background" onchange="draw()">
+<option value="forest">Horror Forest</option>
+<option value="station">Haunted Station</option>
+<option value="night">Dark Night</option>
+<option value="graveyard">Graveyard</option>
+</select>
 </div>
 
 <div class="panel">
-<h3>Animation Controls</h3>
-<label>Speed</label>
-<input type="range" id="speed" min="1" max="15" value="5">
+<h3>💾 Project</h3>
+<input id="projectName" placeholder="Enter story name">
 <br>
-<button onclick="changeScene('train');play()">Start Train</button>
-</div>
-
-<div class="panel">
-<h3>Project Details</h3>
-<input id="projectName" placeholder="Story name">
 <button onclick="saveProject()">Save Project</button>
 <button onclick="loadProject()">Load Project</button>
 </div>
 
 <div class="panel">
-<h3>Video Export</h3>
-<p>यह शुरुआती डेमो है। MP4 वीडियो एक्सपोर्ट अभी इसमें उपलब्ध नहीं है।</p>
-<button onclick="alert('MP4 Export अगले डेवलपमेंट स्टेज में जोड़ा जाएगा।')">Export Video</button>
+<h3>🎥 Export</h3>
+<p class="small">यह वर्जन Character Animation Preview देता है। MP4 Export अभी उपलब्ध नहीं है।</p>
+<button onclick="alert('MP4 Export अगले वर्जन में जोड़ा जाएगा।')">Export Video</button>
 </div>
 
 <script>
 const canvas=document.getElementById('screen');
 const ctx=canvas.getContext('2d');
-let scene='train',x=-250,timer=null;
+let running=false;
+let frame=0;
+let raf=null;
+let lastTime=0;
 
-function changeScene(s){
-stop();
-scene=s;
-x=-250;
-draw();
+function val(id){
+return document.getElementById(id).value;
+}
+
+function drawBackground(){
+let w=canvas.width,h=canvas.height;
+let bg=val('background');
+
+ctx.fillStyle='#101020';
+ctx.fillRect(0,0,w,h);
+
+if(bg==='forest'){
+ctx.fillStyle='#163323';
+for(let i=0;i<10;i++){
+let x=i*w/9;
+ctx.beginPath();
+ctx.moveTo(x,h*.2);
+ctx.lineTo(x-w*.06,h*.85);
+ctx.lineTo(x+w*.06,h*.85);
+ctx.fill();
+}
+}else if(bg==='station'){
+ctx.fillStyle='#37313a';
+ctx.fillRect(0,h*.65,w,h*.35);
+ctx.fillStyle='#d6a442';
+ctx.fillRect(w*.1,h*.25,w*.02,h*.15);
+ctx.fillStyle='#ffcf65';
+ctx.beginPath();
+ctx.arc(w*.11,h*.25,12,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle='#777';
+ctx.fillRect(0,h*.79,w,5);
+}else if(bg==='graveyard'){
+ctx.fillStyle='#25302d';
+ctx.fillRect(0,h*.72,w,h*.28);
+for(let i=0;i<6;i++){
+ctx.fillStyle='#777';
+ctx.fillRect(i*w/6+20,h*.55,35,55);
+}
+}else{
+ctx.fillStyle='#17172c';
+ctx.fillRect(0,h*.75,w,h*.25);
+}
+}
+
+function drawCharacter(){
+let w=canvas.width,h=canvas.height;
+let cx=w*val('position')/100;
+let ground=h*.82;
+let scale=Math.min(w/800,h/450);
+let walking=val('motion')!=='idle';
+let runningMotion=val('motion')==='run';
+let swing=walking?Math.sin(frame*(runningMotion?.20:.10))* (runningMotion?27:16):0;
+
+let skin=val('skin');
+let hair=val('hair');
+let clothes=val('clothes');
+
+ctx.save();
+ctx.translate(cx,ground);
+ctx.scale(scale,scale);
+
+// Shadow
+ctx.fillStyle='#050509';
+ctx.beginPath();
+ctx.ellipse(0,0,55,10,0,0,Math.PI*2);
+ctx.fill();
+
+// Legs
+ctx.strokeStyle='#222';
+ctx.lineWidth=16;
+ctx.lineCap='round';
+
+ctx.beginPath();
+ctx.moveTo(-17,-75);
+ctx.lineTo(-20+swing,-10);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(17,-75);
+ctx.lineTo(20-swing,-10);
+ctx.stroke();
+
+// Shoes
+ctx.fillStyle='#b51e30';
+ctx.fillRect(-40+swing,-12,35,12);
+ctx.fillRect(10-swing,-12,35,12);
+
+// Body
+ctx.fillStyle=clothes;
+ctx.fillRect(-38,-175,76,105);
+
+// Arms
+ctx.strokeStyle=skin;
+ctx.lineWidth=13;
+ctx.beginPath();
+ctx.moveTo(-35,-160);
+ctx.lineTo(-48-swing,-105);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(35,-160);
+ctx.lineTo(48+swing,-105);
+ctx.stroke();
+
+// Neck
+ctx.fillStyle=skin;
+ctx.fillRect(-12,-190,24,25);
+
+// Head
+ctx.fillStyle=skin;
+ctx.beginPath();
+ctx.arc(0,-218,45,0,Math.PI*2);
+ctx.fill();
+
+// Hair
+ctx.fillStyle=hair;
+let style=val('hairstyle');
+
+if(style!=='bald'){
+ctx.beginPath();
+if(style==='spiky'){
+ctx.moveTo(-44,-225);
+ctx.lineTo(-40,-260);
+ctx.lineTo(-20,-245);
+ctx.lineTo(-5,-272);
+ctx.lineTo(10,-246);
+ctx.lineTo(30,-265);
+ctx.lineTo(45,-225);
+ctx.closePath();
+}else{
+ctx.arc(0,-230,46,Math.PI,Math.PI*2);
+}
+ctx.fill();
+
+if(style==='long'||val('gender')==='girl'){
+ctx.fillRect(-43,-235,12,55);
+ctx.fillRect(31,-235,12,55);
+}
+}
+
+// Eyes
+ctx.fillStyle='#171717';
+ctx.beginPath();
+ctx.arc(-16,-221,5,0,Math.PI*2);
+ctx.arc(16,-221,5,0,Math.PI*2);
+ctx.fill();
+
+// Expression
+let face=val('face');
+ctx.strokeStyle='#651b1b';
+ctx.lineWidth=3;
+ctx.beginPath();
+
+if(face==='happy'){
+ctx.arc(0,-205,15,0.1,Math.PI-.1);
+}else if(face==='scared'){
+ctx.arc(0,-202,8,0,Math.PI*2);
+}else if(face==='angry'){
+ctx.moveTo(-20,-240);
+ctx.lineTo(-8,-235);
+ctx.moveTo(20,-240);
+ctx.lineTo(8,-235);
+ctx.moveTo(-12,-202);
+ctx.lineTo(12,-202);
+}else{
+ctx.moveTo(-10,-205);
+ctx.lineTo(10,-205);
+}
+ctx.stroke();
+
+ctx.restore();
 }
 
 function draw(){
-ctx.clearRect(0,0,canvas.width,canvas.height);
-ctx.fillStyle='#101020';
-ctx.fillRect(0,0,canvas.width,canvas.height);
+drawBackground();
+drawCharacter();
+}
 
-if(scene==='train'){
-ctx.fillStyle='#333';
-ctx.fillRect(0,canvas.height*.72,canvas.width,canvas.height*.28);
-ctx.fillStyle='#aaa';
-ctx.fillRect(0,canvas.height*.86,canvas.width,5);
-ctx.fillStyle='#b51e30';
-ctx.fillRect(x,canvas.height*.55,230,100);
-ctx.fillStyle='white';
-ctx.fillRect(x+20,canvas.height*.59,45,30);
-ctx.fillRect(x+85,canvas.height*.59,45,30);
-ctx.fillStyle='#111';
-ctx.beginPath();
-ctx.arc(x+45,canvas.height*.80,20,0,7);
-ctx.arc(x+180,canvas.height*.80,20,0,7);
-ctx.fill();
-}else if(scene==='ghost'){
-ctx.fillStyle='#ddd';
-ctx.beginPath();
-ctx.arc(canvas.width/2,canvas.height/2,65,0,7);
-ctx.fill();
-ctx.fillStyle='#111';
-ctx.fillRect(canvas.width/2-25,canvas.height/2-10,12,16);
-ctx.fillRect(canvas.width/2+15,canvas.height/2-10,12,16);
-}else if(scene==='forest'){
-for(let i=0;i<9;i++){
-ctx.fillStyle='#12452b';
-ctx.beginPath();
-ctx.moveTo(i*100+40,80);
-ctx.lineTo(i*100,canvas.height);
-ctx.lineTo(i*100+80,canvas.height);
-ctx.fill();
+function animate(time){
+if(!running)return;
+if(time-lastTime>1000/(Number(val('speed'))*3)){
+frame++;
+lastTime=time;
+draw();
 }
-}else{
-ctx.fillStyle='#ffccaa';
-ctx.beginPath();
-ctx.arc(canvas.width/2,canvas.height*.4,60,0,7);
-ctx.fill();
-ctx.fillStyle='#2255aa';
-ctx.fillRect(canvas.width/2-55,canvas.height*.55,110,140);
-}
-ctx.fillStyle='white';
-ctx.font='25px Arial';
-ctx.fillText(scene.toUpperCase(),20,40);
+raf=requestAnimationFrame(animate);
 }
 
 function play(){
-if(timer)return;
-timer=setInterval(()=>{
-if(scene==='train'){
-x+=Number(document.getElementById('speed').value);
-if(x>canvas.width)x=-250;
-}
-draw();
-},40);
+if(running)return;
+running=true;
+lastTime=0;
+raf=requestAnimationFrame(animate);
 }
 
-function stop(){
-if(timer)clearInterval(timer);
-timer=null;
+function pause(){
+running=false;
+if(raf)cancelAnimationFrame(raf);
+draw();
+}
+
+function resetCharacter(){
+pause();
+frame=0;
+document.getElementById('position').value=50;
+document.getElementById('motion').value='idle';
+draw();
 }
 
 function resizeScene(){
-stop();
-if(document.getElementById('format').value==='9:16'){
-canvas.width=450;canvas.height=800;
+pause();
+if(val('format')==='9:16'){
+canvas.width=450;
+canvas.height=800;
 }else{
-canvas.width=800;canvas.height=450;
+canvas.width=800;
+canvas.height=450;
 }
+draw();
+}
+
+function randomCharacter(){
+let colors=['#2255aa','#a51d35','#167c55','#7136a5','#d68b22'];
+let hairs=['#171717','#4a2512','#542a72','#eeeeee'];
+document.getElementById('clothes').value=colors[Math.floor(Math.random()*colors.length)];
+document.getElementById('hair').value=hairs[Math.floor(Math.random()*hairs.length)];
+document.getElementById('hairstyle').value='spiky';
 draw();
 }
 
 function saveProject(){
-const data={scene,projectName:document.getElementById('projectName').value};
-localStorage.setItem('horrorProject',JSON.stringify(data));
-alert('Project saved!');
+let ids=['gender','skin','hair','clothes','hairstyle','face','motion','speed','position','format','background','projectName'];
+let data={};
+ids.forEach(id=>data[id]=val(id));
+localStorage.setItem('horrorStudioV2',JSON.stringify(data));
+alert('Project saved successfully!');
 }
 
 function loadProject(){
-const data=JSON.parse(localStorage.getItem('horrorProject')||'null');
-if(!data){alert('No saved project');return;}
-scene=data.scene;
-document.getElementById('projectName').value=data.projectName;
-draw();
+let data=JSON.parse(localStorage.getItem('horrorStudioV2')||'null');
+if(!data){alert('No saved project found');return;}
+Object.keys(data).forEach(id=>{
+let el=document.getElementById(id);
+if(el)el.value=data[id];
+});
+resizeScene();
 }
 
 draw();
