@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horror Cartoon Animation Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:15px;background:#101018;color:white;font-family:Arial}
+h2{text-align:center;color:#ff4545}
+.panel{background:#222230;padding:14px;margin:12px 0;border-radius:12px}
+button,select{padding:12px;margin:5px;border:0;border-radius:8px;background:#a51d35;color:white;font-size:15px}
+canvas{width:100%;background:#080812;border:2px solid #a51d35;border-radius:8px}
+input{padding:10px;max-width:100%}
+</style>
+</head>
+<body>
+
+<h2>HORROR CARTOON STUDIO</h2>
+
+<div class="panel">
+<h3>Scene Preview</h3>
+<canvas id="screen" width="800" height="450"></canvas>
+<button onclick="play()">▶ Play</button>
+<button onclick="stop()">⏹ Stop</button>
+</div>
+
+<div class="panel">
+<h3>Video Format</h3>
+<select id="format" onchange="resizeScene()">
+<option value="16:9">16:9 Landscape</option>
+<option value="9:16">9:16 Portrait</option>
+</select>
+</div>
+
+<div class="panel">
+<h3>Choose Animation</h3>
+<button onclick="changeScene('train')">🚂 Moving Train</button>
+<button onclick="changeScene('ghost')">👻 Ghost</button>
+<button onclick="changeScene('forest')">🌲 Horror Forest</button>
+<button onclick="changeScene('character')">🧍 Character</button>
+</div>
+
+<div class="panel">
+<h3>Animation Controls</h3>
+<label>Speed</label>
+<input type="range" id="speed" min="1" max="15" value="5">
+<br>
+<button onclick="changeScene('train');play()">Start Train</button>
+</div>
+
+<div class="panel">
+<h3>Project Details</h3>
+<input id="projectName" placeholder="Story name">
+<button onclick="saveProject()">Save Project</button>
+<button onclick="loadProject()">Load Project</button>
+</div>
+
+<div class="panel">
+<h3>Video Export</h3>
+<p>यह शुरुआती डेमो है। MP4 वीडियो एक्सपोर्ट अभी इसमें उपलब्ध नहीं है।</p>
+<button onclick="alert('MP4 Export अगले डेवलपमेंट स्टेज में जोड़ा जाएगा।')">Export Video</button>
+</div>
+
+<script>
+const canvas=document.getElementById('screen');
+const ctx=canvas.getContext('2d');
+let scene='train',x=-250,timer=null;
+
+function changeScene(s){
+stop();
+scene=s;
+x=-250;
+draw();
+}
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle='#101020';
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+if(scene==='train'){
+ctx.fillStyle='#333';
+ctx.fillRect(0,canvas.height*.72,canvas.width,canvas.height*.28);
+ctx.fillStyle='#aaa';
+ctx.fillRect(0,canvas.height*.86,canvas.width,5);
+ctx.fillStyle='#b51e30';
+ctx.fillRect(x,canvas.height*.55,230,100);
+ctx.fillStyle='white';
+ctx.fillRect(x+20,canvas.height*.59,45,30);
+ctx.fillRect(x+85,canvas.height*.59,45,30);
+ctx.fillStyle='#111';
+ctx.beginPath();
+ctx.arc(x+45,canvas.height*.80,20,0,7);
+ctx.arc(x+180,canvas.height*.80,20,0,7);
+ctx.fill();
+}else if(scene==='ghost'){
+ctx.fillStyle='#ddd';
+ctx.beginPath();
+ctx.arc(canvas.width/2,canvas.height/2,65,0,7);
+ctx.fill();
+ctx.fillStyle='#111';
+ctx.fillRect(canvas.width/2-25,canvas.height/2-10,12,16);
+ctx.fillRect(canvas.width/2+15,canvas.height/2-10,12,16);
+}else if(scene==='forest'){
+for(let i=0;i<9;i++){
+ctx.fillStyle='#12452b';
+ctx.beginPath();
+ctx.moveTo(i*100+40,80);
+ctx.lineTo(i*100,canvas.height);
+ctx.lineTo(i*100+80,canvas.height);
+ctx.fill();
+}
+}else{
+ctx.fillStyle='#ffccaa';
+ctx.beginPath();
+ctx.arc(canvas.width/2,canvas.height*.4,60,0,7);
+ctx.fill();
+ctx.fillStyle='#2255aa';
+ctx.fillRect(canvas.width/2-55,canvas.height*.55,110,140);
+}
+ctx.fillStyle='white';
+ctx.font='25px Arial';
+ctx.fillText(scene.toUpperCase(),20,40);
+}
+
+function play(){
+if(timer)return;
+timer=setInterval(()=>{
+if(scene==='train'){
+x+=Number(document.getElementById('speed').value);
+if(x>canvas.width)x=-250;
+}
+draw();
+},40);
+}
+
+function stop(){
+if(timer)clearInterval(timer);
+timer=null;
+}
+
+function resizeScene(){
+stop();
+if(document.getElementById('format').value==='9:16'){
+canvas.width=450;canvas.height=800;
+}else{
+canvas.width=800;canvas.height=450;
+}
+draw();
+}
+
+function saveProject(){
+const data={scene,projectName:document.getElementById('projectName').value};
+localStorage.setItem('horrorProject',JSON.stringify(data));
+alert('Project saved!');
+}
+
+function loadProject(){
+const data=JSON.parse(localStorage.getItem('horrorProject')||'null');
+if(!data){alert('No saved project');return;}
+scene=data.scene;
+document.getElementById('projectName').value=data.projectName;
+draw();
+}
+
+draw();
+</script>
+</body>
+</html>
